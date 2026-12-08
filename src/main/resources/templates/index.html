@@ -3,616 +3,277 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Itadaki いただき — Assistant Nutrition IA</title>
-    <style>
-        :root {
-            --bg: #f6f7f4;
-            --surface: #ffffff;
-            --surface-soft: #f0f4ee;
-            --text: #1f2922;
-            --muted: #5f6f64;
-            --border: #dfe6dc;
-            --primary: #2f6f4e;
-            --primary-dark: #22533a;
-            --accent: #e07a3d;
-            --carbs: #d97706;
-            --fats: #dc2626;
-            --proteins: #2563eb;
-            --radius: 14px;
-            --shadow: 0 4px 18px rgba(31, 41, 34, 0.06);
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.5;
-        }
-
-        header {
-            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-            color: #fff;
-            padding: 1.5rem 2rem;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .header-inner {
-            max-width: 1180px;
-            margin: 0 auto;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-        }
-
-        .brand h1 {
-            font-size: 1.75rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-        }
-
-        .brand span {
-            font-weight: 400;
-            opacity: 0.85;
-            font-size: 1.15rem;
-            margin-left: 0.4rem;
-        }
-
-        .brand p {
-            font-size: 0.9rem;
-            opacity: 0.88;
-            margin-top: 0.2rem;
-        }
-
-        .nav-links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.6rem;
-            align-items: center;
-        }
-
-        .nav-links a, .model-pill {
-            color: #fff;
-            text-decoration: none;
-            background: rgba(255, 255, 255, 0.16);
-            padding: 0.45rem 0.9rem;
-            border-radius: 999px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            transition: background 0.15s;
-        }
-
-        .nav-links a:hover {
-            background: rgba(255, 255, 255, 0.28);
-        }
-
-        main {
-            max-width: 1180px;
-            margin: 2rem auto;
-            padding: 0 1.25rem 3rem;
-            display: grid;
-            gap: 1.75rem;
-        }
-
-        .alert {
-            padding: 0.95rem 1.2rem;
-            border-radius: 10px;
-            font-weight: 500;
-            border: 1px solid transparent;
-        }
-
-        .alert-success {
-            background: #e8f5ee;
-            color: #1c5436;
-            border-color: #b7dfc7;
-        }
-
-        .alert-error {
-            background: #fdecec;
-            color: #8f1d1d;
-            border-color: #f5c2c2;
-        }
-
-        .top-grid {
-            display: grid;
-            grid-template-columns: 1.1fr 1fr;
-            gap: 1.5rem;
-        }
-
-        @media (max-width: 860px) {
-            .top-grid { grid-template-columns: 1fr; }
-        }
-
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 1.5rem;
-            box-shadow: var(--shadow);
-        }
-
-        .card h2 {
-            font-size: 1.15rem;
-            margin-bottom: 1rem;
-            color: var(--primary-dark);
-        }
-
-        .upload-zone {
-            border: 2px dashed #b9cabf;
-            border-radius: 12px;
-            padding: 1.5rem;
-            text-align: center;
-            background: var(--surface-soft);
-            transition: border-color 0.2s;
-        }
-
-        .upload-zone:hover {
-            border-color: var(--primary);
-        }
-
-        .upload-zone input[type="file"] {
-            margin: 0.75rem auto;
-            display: block;
-            max-width: 100%;
-        }
-
-        #preview-container {
-            margin-top: 1rem;
-            display: none;
-        }
-
-        #preview-img {
-            max-height: 190px;
-            max-width: 100%;
-            border-radius: 10px;
-            object-fit: cover;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.4rem;
-            border: none;
-            border-radius: 9px;
-            padding: 0.65rem 1.25rem;
-            font-size: 0.92rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.15s, transform 0.1s;
-        }
-
-        .btn-primary {
-            background: var(--primary);
-            color: #fff;
-            margin-top: 1rem;
-            width: 100%;
-        }
-
-        .btn-primary:hover { background: var(--primary-dark); }
-
-        .btn-secondary {
-            background: var(--surface-soft);
-            color: var(--primary-dark);
-            border: 1px solid var(--border);
-            padding: 0.48rem 0.9rem;
-            font-size: 0.85rem;
-        }
-
-        .btn-secondary:hover { background: #e3ece0; }
-
-        .btn-danger {
-            background: transparent;
-            color: #b91c1c;
-            border: 1px solid #f3c4c4;
-            padding: 0.35rem 0.7rem;
-            font-size: 0.8rem;
-        }
-
-        .btn-danger:hover { background: #fee2e2; }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 0.85rem;
-            margin-bottom: 1.25rem;
-        }
-
-        .stat-box {
-            background: var(--surface-soft);
-            border-radius: 10px;
-            padding: 0.9rem 1rem;
-        }
-
-        .stat-label {
-            font-size: 0.78rem;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: var(--muted);
-        }
-
-        .stat-value {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: var(--text);
-            margin-top: 0.15rem;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.88rem;
-        }
-
-        th, td {
-            text-align: left;
-            padding: 0.55rem 0.5rem;
-            border-bottom: 1px solid var(--border);
-        }
-
-        th {
-            color: var(--muted);
-            font-weight: 600;
-            font-size: 0.78rem;
-            text-transform: uppercase;
-        }
-
-        .meals-list {
-            display: grid;
-            gap: 1.25rem;
-        }
-
-        .meal-card {
-            display: grid;
-            grid-template-columns: 230px 1fr;
-            gap: 1.25rem;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            overflow: hidden;
-            box-shadow: var(--shadow);
-        }
-
-        @media (max-width: 720px) {
-            .meal-card { grid-template-columns: 1fr; }
-        }
-
-        .meal-photo {
-            width: 100%;
-            height: 100%;
-            min-height: 210px;
-            max-height: 280px;
-            object-fit: cover;
-            display: block;
-            background: #e9eee7;
-        }
-
-        .meal-body {
-            padding: 1.2rem 1.35rem 1.2rem 0.25rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        @media (max-width: 720px) {
-            .meal-body { padding: 1.1rem; }
-        }
-
-        .meal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 0.75rem;
-        }
-
-        .meal-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--text);
-        }
-
-        .meal-meta {
-            font-size: 0.82rem;
-            color: var(--muted);
-            margin-top: 0.15rem;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 0.2rem 0.55rem;
-            border-radius: 999px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            margin-left: 0.4rem;
-        }
-
-        .badge-corrected {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .macros {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.6rem;
-        }
-
-        .macro-pill {
-            padding: 0.35rem 0.75rem;
-            border-radius: 8px;
-            font-size: 0.86rem;
-            font-weight: 600;
-            background: var(--surface-soft);
-        }
-
-        .macro-kcal { background: #e8f5ee; color: var(--primary-dark); }
-        .macro-carbs { background: #fef3c7; color: #92400e; }
-        .macro-fats { background: #fee2e2; color: #991b1b; }
-        .macro-proteins { background: #dbeafe; color: #1e40af; }
-
-        .notes {
-            font-size: 0.92rem;
-            color: #36453b;
-            background: #fafbf9;
-            border-left: 3px solid var(--primary);
-            padding: 0.6rem 0.85rem;
-            border-radius: 0 8px 8px 0;
-        }
-
-        .feedback-note {
-            font-size: 0.85rem;
-            color: #7c4a03;
-            background: #fffbeb;
-            padding: 0.45rem 0.75rem;
-            border-radius: 8px;
-        }
-
-        .correction-form {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-top: 0.25rem;
-        }
-
-        .correction-form input[type="text"] {
-            flex: 1;
-            min-width: 220px;
-            padding: 0.5rem 0.75rem;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.88rem;
-        }
-
-        details {
-            font-size: 0.85rem;
-            color: var(--muted);
-        }
-
-        details summary {
-            cursor: pointer;
-            font-weight: 600;
-            color: var(--primary-dark);
-        }
-
-        .revision-item {
-            margin-top: 0.45rem;
-            padding: 0.5rem 0.7rem;
-            background: var(--surface-soft);
-            border-radius: 8px;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 2.5rem 1rem;
-            color: var(--muted);
-        }
-
-        .loading-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(20, 35, 25, 0.55);
-            backdrop-filter: blur(2px);
-            z-index: 999;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            flex-direction: column;
-            gap: 1rem;
-            font-size: 1.05rem;
-            font-weight: 600;
-        }
-
-        .spinner {
-            width: 44px;
-            height: 44px;
-            border: 4px solid rgba(255, 255, 255, 0.3);
-            border-top-color: #fff;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-    </style>
+    <title>Itadaki いただき — Nutrition par IA</title>
+    <link rel="stylesheet" th:href="@{/css/itadaki.css}">
 </head>
 <body>
 
-<div class="loading-overlay" id="loadingOverlay">
-    <div class="spinner"></div>
-    <div>Analyse du plat en cours avec Ollama...</div>
-</div>
+<!-- Floating Apple-style Toast Notifications -->
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-<header>
-    <div class="header-inner">
-        <div class="brand">
-            <h1>Itadaki <span>いただき</span></h1>
-            <p>Analyse nutritionnelle multimodale — Équipe LeBienManger (EPITA)</p>
-        </div>
-        <div class="nav-links">
-            <span class="model-pill" th:text="'Modèle : ' + ${ollamaModel}">Modèle : llama3.2-vision</span>
-            <a href="/swagger-ui.html" target="_blank">Swagger UI</a>
-            <a href="/api/meals/stats" target="_blank">API Stats JSON</a>
-            <a href="/h2-console" target="_blank">Console H2</a>
+<!-- Sticky Frosted-Glass Navigation Bar -->
+<header class="navbar">
+    <div class="navbar-inner">
+        <a href="#analyser" class="brand" aria-label="Itadaki Accueil">
+            <span class="brand-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3a9 9 0 1 0 9 9"></path>
+                    <path d="M12 7a5 5 0 1 0 5 5"></path>
+                    <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle>
+                </svg>
+            </span>
+            <span>
+                <span class="brand-name">Itadaki</span>
+                <span class="brand-jp">いただき</span>
+            </span>
+        </a>
+
+        <nav class="nav-center" aria-label="Navigation principale">
+            <a href="#analyser" class="nav-link active">Analyser</a>
+            <a href="#statistiques" class="nav-link">Statistiques</a>
+            <a href="#historique" class="nav-link">Historique</a>
+        </nav>
+
+        <div class="nav-meta">
+            <span class="meta-pill" title="Modèle Ollama configuré">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span th:text="${ollamaModel}">llama3.2-vision</span>
+            </span>
+            <a href="/swagger-ui.html" target="_blank" rel="noopener" class="meta-pill">API</a>
+            <a href="/h2-console" target="_blank" rel="noopener" class="meta-pill">H2</a>
         </div>
     </div>
 </header>
 
-<main>
-    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+<main class="container">
 
-    <section class="top-grid">
-        <div class="card">
-            <h2>Analyser la photo d'un plat</h2>
-            <form th:action="@{/web/meals/analyze}" method="post" enctype="multipart/form-data" onsubmit="showLoading()">
-                <div class="upload-zone">
-                    <p>Sélectionnez une photo de votre assiette (JPEG, PNG, WEBP — max 10 Mo)</p>
-                    <input type="file" name="image" id="imageInput" accept="image/jpeg,image/png,image/webp,image/gif" required onchange="previewImage(event)">
-                    <div id="preview-container">
-                        <img id="preview-img" alt="Aperçu du plat">
+    <!-- Minimal Hero Intro -->
+    <div class="page-intro">
+        <div>
+            <h1>Votre nutrition, en un regard.</h1>
+            <p>Déposez la photo de votre plat pour estimer instantanément calories et macronutriments avec votre IA locale.</p>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         1. HERO BENTO : UPLOAD & RESULTAT APPLE HEALTH
+         ================================================================ -->
+    <section id="analyser" class="hero-bento" aria-label="Analyser un plat">
+
+        <!-- Left Bento Card: Drag & Drop Upload -->
+        <div class="card upload-card">
+            <div>
+                <div class="card-kicker">Analyse visuelle</div>
+                <h2 class="card-heading">Photographier votre assiette</h2>
+
+                <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Zone de dépôt d'image">
+                    <input type="file" id="fileInput" class="sr-only" accept="image/jpeg,image/png,image/webp,image/gif">
+
+                    <div class="dropzone-placeholder">
+                        <div class="dropzone-icon" aria-hidden="true">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                                <circle cx="12" cy="13" r="4"></circle>
+                            </svg>
+                        </div>
+                        <div class="dropzone-title">Glissez la photo de votre plat ici</div>
+                        <div class="dropzone-hint">ou cliquez pour parcourir · JPEG, PNG, WEBP (max 10 Mo)</div>
+                    </div>
+
+                    <div class="preview-wrap">
+                        <img id="previewImg" class="preview-img" alt="Aperçu du plat sélectionné">
+                        <button type="button" id="changePhotoBtn" class="preview-change-btn">Changer</button>
+                    </div>
+
+                    <!-- Smooth AI Scan Animation Overlay -->
+                    <div class="scan-overlay" aria-live="polite">
+                        <div class="scan-beam"></div>
+                        <div class="scan-pill">
+                            <span class="spinner-sm" aria-hidden="true"></span>
+                            <span>Analyse de votre assiette en cours...</span>
+                        </div>
                     </div>
                 </div>
-                <button type="submit" class="btn btn-primary">Analyser avec l'IA</button>
-            </form>
+            </div>
+
+            <div class="upload-actions">
+                <button type="button" id="analyzeBtn" class="btn btn-primary btn-full" disabled>
+                    Analyser mon assiette
+                </button>
+                <div class="upload-meta-note" id="uploadMetaNote">
+                    Traitement local et confidentiel via Ollama
+                </div>
+            </div>
         </div>
 
-        <div class="card">
-            <h2>Suivi &amp; Statistiques nutritionnelles</h2>
-            <div class="stats-grid">
-                <div class="stat-box">
-                    <div class="stat-label">Repas analysés</div>
-                    <div class="stat-value" th:text="${stats.totalMeals}">0</div>
+        <!-- Right Bento Card: Apple Health Result & Macros -->
+        <div class="card result-card" id="resultCard" aria-live="polite">
+            <!-- Empty state -->
+            <div class="result-empty" id="resultEmpty">
+                <div class="result-empty-rings" aria-hidden="true">
+                    <svg width="48" height="48" viewBox="0 0 64 64" fill="none">
+                        <circle cx="32" cy="32" r="24" stroke="#FF6B35" stroke-opacity="0.22" stroke-width="6"></circle>
+                        <circle cx="32" cy="32" r="24" stroke="#FF6B35" stroke-width="6" stroke-dasharray="105 151" stroke-linecap="round" transform="rotate(-90 32 32)"></circle>
+                        <circle cx="32" cy="32" r="16" stroke="#34C759" stroke-opacity="0.22" stroke-width="6"></circle>
+                        <circle cx="32" cy="32" r="16" stroke="#34C759" stroke-width="6" stroke-dasharray="68 100" stroke-linecap="round" transform="rotate(-90 32 32)"></circle>
+                        <circle cx="32" cy="32" r="8" stroke="#007AFF" stroke-opacity="0.22" stroke-width="6"></circle>
+                        <circle cx="32" cy="32" r="8" stroke="#007AFF" stroke-width="6" stroke-dasharray="36 50" stroke-linecap="round" transform="rotate(-90 32 32)"></circle>
+                    </svg>
                 </div>
-                <div class="stat-box">
-                    <div class="stat-label">Moyenne / jour</div>
-                    <div class="stat-value" th:text="${stats.averageDailyCalories} + ' kcal'">0 kcal</div>
+                <h3>Prêt pour votre première analyse</h3>
+                <p>L'estimation détaillée des calories, protéines, glucides et lipides s'affichera ici.</p>
+            </div>
+
+            <!-- Skeleton Loader during Ollama inference -->
+            <div class="skeleton-block" aria-hidden="true">
+                <div class="skel skel-title"></div>
+                <div class="skel skel-sub"></div>
+                <div class="skel skel-hero"></div>
+                <div class="skel skel-bar"></div>
+                <div class="skel skel-bar"></div>
+                <div class="skel skel-bar"></div>
+                <div class="skel skel-note"></div>
+            </div>
+
+            <!-- Populated Analysis Content (rendered dynamically by itadaki.js) -->
+            <div class="result-content" id="resultContent" style="display: none;"></div>
+        </div>
+    </section>
+
+    <!-- ================================================================
+         2. DASHBOARD STATISTIQUES (BENTO GRID)
+         ================================================================ -->
+    <section id="statistiques" aria-label="Statistiques nutritionnelles">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Statistiques</h2>
+                <p class="section-subtitle">Vue d'ensemble de vos apports quotidiens et tendances</p>
+            </div>
+        </div>
+
+        <div class="stats-bento">
+            <!-- Card 1: Today's Calories -->
+            <div class="card bento-stat-card">
+                <div class="bento-stat-top">
+                    <span class="card-kicker" style="margin-bottom: 0;">Aujourd'hui</span>
+                    <span class="bento-icon-badge cal" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2c.5 4-3 6.5-3 10.5a5 5 0 0 0 10 0c0-3.5-2.5-6.5-4-8.5-.5 2-1.5 3-3 3 0-2 .5-3.5 0-5z"></path>
+                        </svg>
+                    </span>
                 </div>
-                <div class="stat-box">
-                    <div class="stat-label">Calories cumulées</div>
-                    <div class="stat-value" th:text="${stats.totalCalories} + ' kcal'">0 kcal</div>
+                <div class="tabular">
+                    <span class="bento-big-metric" id="statTodayCalories">0</span>
+                    <span class="bento-big-unit">kcal</span>
                 </div>
-                <div class="stat-box">
-                    <div class="stat-label">Macros totales (G / L / P)</div>
-                    <div class="stat-value" style="font-size: 1rem;"
-                         th:text="${stats.totalCarbohydrates} + 'g / ' + ${stats.totalFats} + 'g / ' + ${stats.totalProteins} + 'g'">
-                        0g / 0g / 0g
-                    </div>
+                <div>
+                    <div class="bento-footnote" id="statTodayMeals">Aucun repas aujourd'hui</div>
+                    <div class="bento-footnote" id="statTodayGoalPct" style="color: var(--color-calories); font-weight: 500;">0% d'un repère de 2000 kcal</div>
                 </div>
             </div>
 
-            <div th:if="${!#lists.isEmpty(stats.dailyBreakdown)}">
-                <table>
-                    <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Repas</th>
-                        <th>Calories</th>
-                        <th>G / L / P (g)</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="day : ${stats.dailyBreakdown}">
-                        <td th:text="${#temporals.format(day.date, 'dd/MM/yyyy')}">08/12/2026</td>
-                        <td th:text="${day.mealCount}">1</td>
-                        <td><strong th:text="${day.totalCalories} + ' kcal'">550 kcal</strong></td>
-                        <td th:text="${day.totalCarbohydrates} + ' / ' + ${day.totalFats} + ' / ' + ${day.totalProteins}">50 / 15 / 30</td>
-                    </tr>
-                    </tbody>
-                </table>
+            <!-- Card 2: Macros Distribution -->
+            <div class="card bento-stat-card">
+                <div class="bento-stat-top">
+                    <span class="card-kicker" style="margin-bottom: 0;">Macronutriments</span>
+                    <div class="segmented-control" role="tablist" aria-label="Période des macros">
+                        <button type="button" class="seg-btn active" data-macro-scope="today">Jour</button>
+                        <button type="button" class="seg-btn" data-macro-scope="total">Total</button>
+                    </div>
+                </div>
+
+                <div class="segmented-bar" aria-label="Répartition des macronutriments">
+                    <div class="seg-pro" id="macroSegPro" style="width: 33%;"></div>
+                    <div class="seg-car" id="macroSegCar" style="width: 34%;"></div>
+                    <div class="seg-fat" id="macroSegFat" style="width: 33%;"></div>
+                </div>
+
+                <div class="macro-mini-legend tabular">
+                    <span><i class="macro-dot proteins"></i> P <strong id="statMacroPro">0 g</strong></span>
+                    <span><i class="macro-dot carbs"></i> G <strong id="statMacroCar">0 g</strong></span>
+                    <span><i class="macro-dot fats"></i> L <strong id="statMacroFat">0 g</strong></span>
+                </div>
             </div>
-            <div th:if="${#lists.isEmpty(stats.dailyBreakdown)}" style="color: var(--muted); font-size: 0.9rem;">
-                Aucune donnée journalière enregistrée pour le moment.
+
+            <!-- Card 3: Daily Average & Total Meals -->
+            <div class="card bento-stat-card">
+                <div class="bento-stat-top">
+                    <span class="card-kicker" style="margin-bottom: 0;">Moyenne / jour</span>
+                    <span class="bento-icon-badge pro" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                        </svg>
+                    </span>
+                </div>
+                <div class="tabular">
+                    <span class="bento-big-metric" id="statAvgCalories">0</span>
+                    <span class="bento-big-unit">kcal</span>
+                </div>
+                <div class="tabular">
+                    <div class="bento-footnote" id="statTotalMeals">0 repas au total</div>
+                    <div class="bento-footnote" id="statTotalCalories">0 kcal cumulées</div>
+                </div>
+            </div>
+
+            <!-- Card 4: Evolution Chart (Full Width Bento Card) -->
+            <div class="card chart-card">
+                <div class="chart-header">
+                    <div>
+                        <div class="card-kicker">Tendance</div>
+                        <h3 class="card-heading" style="margin-bottom: 0;">Évolution de la consommation (kcal / jour)</h3>
+                    </div>
+                    <span class="meta-pill">Survolez une barre pour le détail</span>
+                </div>
+
+                <div class="chart-canvas-wrap">
+                    <div class="chart-tooltip tabular" id="chartTooltip"></div>
+                    <div id="chartContainer">
+                        <div class="chart-empty">Chargement des données...</div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    <section class="card">
-        <h2>Historique des repas analysés</h2>
-
-        <div th:if="${#lists.isEmpty(meals)}" class="empty-state">
-            Aucun repas enregistré pour le moment. Téléversez une première photo ci-dessus ou utilisez <code>POST /api/meals/analyze</code> dans Swagger UI.
+    <!-- ================================================================
+         3. HISTORIQUE DES REPAS (GALERIE)
+         ================================================================ -->
+    <section id="historique" aria-label="Historique des repas">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Historique des repas</h2>
+                <p class="section-subtitle">Cliquez sur une carte pour consulter les détails ou corriger l'analyse</p>
+            </div>
+            <span class="meta-pill tabular" id="historyCount">0 plat</span>
         </div>
 
-        <div class="meals-list" th:if="${!#lists.isEmpty(meals)}">
-            <article class="meal-card" th:each="meal : ${meals}">
-                <img class="meal-photo" th:src="@{${meal.imageUrl}}" th:alt="${meal.dishName}">
-
-                <div class="meal-body">
-                    <div class="meal-header">
-                        <div>
-                            <div class="meal-title">
-                                <span th:text="${meal.dishName}">Nom du plat</span>
-                                <span th:if="${meal.isCorrected}" class="badge badge-corrected">Corrigé</span>
-                            </div>
-                            <div class="meal-meta"
-                                 th:text="'Analysé le ' + ${#temporals.format(meal.createdAt, 'dd/MM/yyyy à HH:mm')}">
-                            </div>
-                        </div>
-
-                        <form th:action="@{/web/meals/{id}/delete(id=${meal.id})}" method="post"
-                              onsubmit="return confirm('Supprimer ce repas de l\'historique ?');">
-                            <button type="submit" class="btn btn-danger">Supprimer</button>
-                        </form>
-                    </div>
-
-                    <div class="macros">
-                        <span class="macro-pill macro-kcal" th:text="${meal.calories} + ' kcal'">500 kcal</span>
-                        <span class="macro-pill macro-carbs" th:text="'Glucides : ' + ${meal.carbohydrates} + ' g'">Glucides</span>
-                        <span class="macro-pill macro-fats" th:text="'Lipides : ' + ${meal.fats} + ' g'">Lipides</span>
-                        <span class="macro-pill macro-proteins" th:text="'Protéines : ' + ${meal.proteins} + ' g'">Protéines</span>
-                    </div>
-
-                    <div class="notes" th:if="${meal.aiAnalysisNotes}" th:text="${meal.aiAnalysisNotes}"></div>
-
-                    <div class="feedback-note" th:if="${meal.userFeedback}">
-                        <strong>Dernière indication utilisateur :</strong>
-                        <span th:text="${meal.userFeedback}"></span>
-                    </div>
-
-                    <form class="correction-form" th:action="@{/web/meals/{id}/correct(id=${meal.id})}" method="post" onsubmit="showLoading()">
-                        <input type="text" name="feedback"
-                               placeholder="Une erreur ? Ex : Ce n'est pas du poulet mais du tofu, environ 150g de riz..."
-                               required>
-                        <button type="submit" class="btn btn-secondary">Corriger l'analyse</button>
-                    </form>
-
-                    <details th:if="${meal.analysisHistory != null and #lists.size(meal.analysisHistory) > 1}">
-                        <summary th:text="'Voir l\'historique des ' + ${#lists.size(meal.analysisHistory)} + ' analyses'"></summary>
-                        <div class="revision-item" th:each="rev : ${meal.analysisHistory}">
-                            <strong th:text="'Analyse #' + ${rev.revisionNumber} + ' — ' + ${rev.dishName} + ' (' + ${rev.calories} + ' kcal)'"></strong>
-                            <div th:text="'G: ' + ${rev.carbohydrates} + 'g | L: ' + ${rev.fats} + 'g | P: ' + ${rev.proteins} + 'g'"></div>
-                            <div th:if="${rev.userFeedback}" th:text="'Correction demandée : ' + ${rev.userFeedback}"></div>
-                            <div th:if="${rev.aiAnalysisNotes}" th:text="${rev.aiAnalysisNotes}"></div>
-                        </div>
-                    </details>
-                </div>
-            </article>
-        </div>
+        <div class="history-grid" id="historyGrid"></div>
     </section>
+
 </main>
 
-<script>
-    function previewImage(event) {
-        const file = event.target.files[0];
-        const container = document.getElementById('preview-container');
-        const img = document.getElementById('preview-img');
-        if (file) {
-            img.src = URL.createObjectURL(file);
-            container.style.display = 'block';
-        } else {
-            container.style.display = 'none';
-        }
-    }
+<!-- Frosted-Glass Detail Modal (macOS / iOS Sheet) -->
+<div class="modal-backdrop" id="mealModalBackdrop" role="dialog" aria-modal="true" aria-label="Détail du repas">
+    <div class="modal-sheet">
+        <div class="modal-hero-img-wrap">
+            <img id="modalHeroImg" class="modal-hero-img" alt="Photo du plat">
+            <button type="button" class="modal-close-btn" id="mealModalClose" aria-label="Fermer">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
 
-    function showLoading() {
-        document.getElementById('loadingOverlay').style.display = 'flex';
-    }
-</script>
+<!-- Clean Minimal Footer -->
+<footer class="footer">
+    <div>Itadaki いただき · Équipe LeBienManger — EPITA · Propulsé par Spring AI &amp; Ollama</div>
+    <div class="footer-links">
+        <a href="/swagger-ui.html" target="_blank" rel="noopener">Swagger UI</a>
+        <a href="/api/meals" target="_blank" rel="noopener">JSON Repas</a>
+        <a href="/api/meals/stats" target="_blank" rel="noopener">JSON Stats</a>
+        <a href="/h2-console" target="_blank" rel="noopener">Console H2</a>
+    </div>
+</footer>
+
+<script th:src="@{/js/itadaki.js}" defer></script>
 </body>
 </html>
