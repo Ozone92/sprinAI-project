@@ -120,10 +120,14 @@ class ItadakiApplicationTests {
                 .andExpect(jsonPath("$.dailyBreakdown", hasSize(1)))
                 .andExpect(jsonPath("$.dailyBreakdown[0].totalCalories", is(480)));
 
-        // 6. GET / (Thymeleaf UI)
+        // 6. GET / (Thymeleaf UI) & GET /v3/api-docs (OpenAPI)
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML));
+
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/api/meals/analyze']").exists());
 
         // 7. DELETE /api/meals/{id}
         mockMvc.perform(delete("/api/meals/{id}", mealId))
