@@ -70,7 +70,7 @@ public class Meal {
     @Builder.Default
     private Boolean isCorrected = false;
 
-    @OneToMany(mappedBy = "meal", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "meal", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("revisionNumber ASC")
     @Builder.Default
     private List<MealAnalysis> analysisHistory = new ArrayList<>();
