@@ -39,14 +39,14 @@ public interface MealService {
     MealResponseDto getMealById(Long mealId, boolean includeImageBase64);
 
     /**
-     *
-     * @param mealId
+     * Delete a meal by its id.
+     * @param mealId - Id of the meal to delete.
      */
     void deleteMeal(Long mealId);
 
     /**
-     *
-     * @return
+     * Return the total nutrition values and the daily breakdown.
+     * @return - An object with total and daily nutrition values.
      */
     NutritionStatsResponseDto getNutritionStats();
 }
