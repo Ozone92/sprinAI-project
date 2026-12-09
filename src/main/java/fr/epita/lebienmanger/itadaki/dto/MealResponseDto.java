@@ -19,7 +19,6 @@ public record MealResponseDto(
         String aiAnalysisNotes,
         String userFeedback,
         Boolean isCorrected,
-        String imageFileName,
         String imageContentType,
         String imageUrl,
         @Schema(description = "Image encodée en Base64 (incluse si includeImageBase64=true)")

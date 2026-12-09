@@ -59,7 +59,6 @@ public class MealService {
                 .createdAt(now)
                 .imageData(imageBytes)
                 .imageContentType(contentType)
-                .imageFileName(imageFile.getOriginalFilename())
                 .dishName(analysis.dishName())
                 .calories(analysis.calories())
                 .carbohydrates(analysis.carbohydrates())
@@ -248,7 +247,6 @@ public class MealService {
                 meal.getAiAnalysisNotes(),
                 meal.getUserFeedback(),
                 meal.getIsCorrected(),
-                meal.getImageFileName(),
                 meal.getImageContentType(),
                 "/api/meals/" + meal.getId() + "/image",
                 base64,

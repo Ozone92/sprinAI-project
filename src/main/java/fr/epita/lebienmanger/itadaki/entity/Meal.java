@@ -45,9 +45,6 @@ public class Meal {
     @Column(nullable = false, length = 100)
     private String imageContentType;
 
-    @Column(length = 255)
-    private String imageFileName;
-
     @Column(nullable = false, length = 255)
     private String dishName;
 
