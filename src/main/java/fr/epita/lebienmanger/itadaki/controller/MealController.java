@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -118,10 +119,11 @@ public class MealController {
     public ResponseEntity<byte[]> getMealImage(@PathVariable Long id) {
         MealResponseDto meal = mealService.getMealById(id, true);
         MediaType mediaType = MediaType.parseMediaType(meal.imageContentType());
+        var image = Base64.getDecoder().decode(meal.imageBase64());
         return ResponseEntity.ok()
                 .contentType(mediaType)
                 .cacheControl(CacheControl.maxAge(1, TimeUnit.HOURS))
-                .body(meal.imageBase64().getBytes());
+                .body(image);
     }
 
     @Operation(
