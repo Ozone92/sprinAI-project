@@ -4,10 +4,12 @@ import fr.epita.lebienmanger.itadaki.dto.NutritionAnalysisDto;
 import fr.epita.lebienmanger.itadaki.entity.Meal;
 import fr.epita.lebienmanger.itadaki.exception.AiAnalysisException;
 import fr.epita.lebienmanger.itadaki.service.NutritionAiService;
+import jakarta.annotation.Nullable;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.content.Media;
 import org.springframework.ai.converter.BeanOutputConverter;
+import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MimeType;
@@ -44,7 +46,7 @@ public class NutritionAiServiceImpl implements NutritionAiService {
                 %s
                 """.formatted(outputConverter.getFormat());
 
-        return executeMultimodalAnalysis(imageBytes, contentType, userPrompt, "initiale");
+        return executeMultimodalAnalysis(imageBytes, contentType, userPrompt, "initiale", null);
     }
 
     public NutritionAnalysisDto reanalyzeMealImage(
@@ -81,14 +83,15 @@ public class NutritionAiServiceImpl implements NutritionAiService {
                 outputConverter.getFormat()
         );
 
-        return executeMultimodalAnalysis(imageBytes, contentType, userPrompt, "de correction");
+        return executeMultimodalAnalysis(imageBytes, contentType, userPrompt, "de correction", previousMeal.getId().toString());
     }
 
     private NutritionAnalysisDto executeMultimodalAnalysis(
             byte[] imageBytes,
             String contentType,
             String userPrompt,
-            String analysisType
+            String analysisType,
+            @Nullable String sessionId
     ) {
         MimeType mimeType = resolveMimeType(contentType);
         Media imageMedia = new Media(mimeType, new ByteArrayResource(imageBytes));
@@ -97,13 +100,17 @@ public class NutritionAiServiceImpl implements NutritionAiService {
             log.info("Envoi d'une requête d'analyse {} à Ollama ({} octets, type {})",
                     analysisType, imageBytes.length, mimeType);
 
-            String rawResponse = chatClient.prompt()
+            var prompt = chatClient.prompt()
                     .system(SYSTEM_PROMPT)
                     .user(userSpec -> userSpec
                             .text(userPrompt)
-                            .media(imageMedia))
-                    .call()
-                    .content();
+                            .media(imageMedia));
+
+            if (sessionId != null) {
+                prompt.advisors(SessionAdvisors.session(sessionId));
+            }
+
+            String rawResponse = prompt.call().content();
 
             if (rawResponse == null || rawResponse.isBlank()) {
                 throw new AiAnalysisException("Le modèle Ollama a renvoyé une réponse vide.");

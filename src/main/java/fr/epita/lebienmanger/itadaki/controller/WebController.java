@@ -19,7 +19,7 @@ public class WebController {
 
     private final MealService mealService;
 
-    @Value("${spring.ai.ollama.chat.options.model:llama3.2-vision}")
+    @Value("${spring.ai.ollama.chat.model}")
     private String ollamaModel;
 
     @GetMapping("/")
