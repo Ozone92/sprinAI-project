@@ -116,12 +116,12 @@ public class MealController {
     )
     @GetMapping("/{id}/image")
     public ResponseEntity<byte[]> getMealImage(@PathVariable Long id) {
-        Meal meal = mealService.getMealEntity(id);
-        MediaType mediaType = MediaType.parseMediaType(meal.getImageContentType());
+        MealResponseDto meal = mealService.getMealById(id, true);
+        MediaType mediaType = MediaType.parseMediaType(meal.imageContentType());
         return ResponseEntity.ok()
                 .contentType(mediaType)
                 .cacheControl(CacheControl.maxAge(1, TimeUnit.HOURS))
-                .body(meal.getImageData());
+                .body(meal.imageBase64().getBytes());
     }
 
     @Operation(
