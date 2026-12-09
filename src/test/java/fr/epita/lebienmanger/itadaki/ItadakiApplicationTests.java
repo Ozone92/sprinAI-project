@@ -2,7 +2,7 @@ package fr.epita.lebienmanger.itadaki;
 
 import fr.epita.lebienmanger.itadaki.dto.NutritionAnalysisDto;
 import fr.epita.lebienmanger.itadaki.repository.MealRepository;
-import fr.epita.lebienmanger.itadaki.service.NutritionAiService;
+import fr.epita.lebienmanger.itadaki.service.impl.NutritionAiServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,7 +40,7 @@ class ItadakiApplicationTests {
     private MealRepository mealRepository;
 
     @MockitoBean
-    private NutritionAiService nutritionAiService;
+    private NutritionAiServiceImpl nutritionAiServiceImpl;
 
     @BeforeEach
     void setUp() {
@@ -57,7 +57,7 @@ class ItadakiApplicationTests {
                 fakeJpeg
         );
 
-        when(nutritionAiService.analyzeMealImage(any(byte[].class), anyString()))
+        when(nutritionAiServiceImpl.analyzeMealImage(any(byte[].class), anyString()))
                 .thenReturn(new NutritionAnalysisDto(
                         "Poulet grillé et riz",
                         620,
@@ -85,7 +85,7 @@ class ItadakiApplicationTests {
                 .andExpect(content().bytes(fakeJpeg));
 
         // 3. POST /api/meals/{id}/correct
-        when(nutritionAiService.reanalyzeMealImage(any(byte[].class), anyString(), any(), anyString()))
+        when(nutritionAiServiceImpl.reanalyzeMealImage(any(byte[].class), anyString(), any(), anyString()))
                 .thenReturn(new NutritionAnalysisDto(
                         "Tofu sauté et riz basmati",
                         480,
