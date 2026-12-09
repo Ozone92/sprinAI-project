@@ -59,6 +59,10 @@
 			<groupId>org.springframework.ai</groupId>
 			<artifactId>spring-ai-starter-model-ollama</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-starter-model-session-jdbc</artifactId>
+		</dependency>
 
 		<!-- OpenAPI / Swagger UI -->
 		<dependency>
