@@ -14,7 +14,7 @@ public interface NutritionAiService {
 
     /**
      * Analyze an already send image with new user feedback.
-     * @param imageBytes - The orginal meal image.
+     * @param imageBytes - The original meal image.
      * @param contentType - The type of the image (image/jpeg)
      * @param previousMeal - The previous meal analyses.
      * @param userFeedback - The feedback from the user.
